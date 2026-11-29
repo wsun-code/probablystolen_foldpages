@@ -2,13 +2,13 @@
 <!--
   Collapsible Machine Pages — fold button, minus face.
   Canonical grid: 10 x 10 UI pixels (1 viewBox unit = 1 game UI pixel).
-  Proportions: 80% wide, 20% thick, 10% inset.
-  In game the dark face is drawn by the button block and only the ink
-  layer is tinted at runtime; the composed result is identical.
+  Pixel-art tile: square with the four corner pixels cut (fake rounding),
+  #AAAAAA. Ink: 6 x 2 #242424 bar inset 2. In game the tile colour and the
+  ink are separate tinted layers; the composed result is identical.
 -->
 <svg xmlns="http://www.w3.org/2000/svg"
      width="1300" height="1300" viewBox="0 0 10 10"
      shape-rendering="crispEdges" role="img" aria-label="minus">
-  <rect width="10" height="10" fill="#262626"/>
-  <rect x="1" y="4" width="8" height="2" fill="#D9D9D9"/>
+  <path d="M1 0 H9 V1 H10 V9 H9 V10 H1 V9 H0 V1 H1 Z" fill="#AAAAAA"/>
+  <rect x="2" y="4" width="6" height="2" fill="#242424"/>
 </svg>
