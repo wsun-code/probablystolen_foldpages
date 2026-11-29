@@ -26,7 +26,7 @@ namespace FoldPages
                     return null;
                 }
 
-                MachineryStyle.SetSimple(block, FoldGlyphs.Face(), FoldTheme.Tile);
+                MachineryStyle.SetSimple(block, FoldTextures.Face(), FoldTheme.Tile);
                 block.InitEventHandler();
                 block.eventHandler.mouseClickFunc.Add(_ =>
                 {
@@ -106,7 +106,7 @@ namespace FoldPages
                 return null;
             }
 
-            Sprite sprite = FoldGlyphs.Get(kind);
+            Sprite sprite = FoldTextures.Get(kind);
             if (sprite == null)
             {
                 Log.WarnOnce("fold-glyph-missing", "fold glyph sprite unavailable; button has no icon");

@@ -13,7 +13,7 @@ namespace FoldPages
     /// 运行时生成按钮的面板与加/减图案纹理。几何与配色由 FoldTheme 决定；纹理一律纯白、
     /// 透明底，由 Image.color 着色，因此不读文件、不需要 files 能力或图集条目。
     /// </summary>
-    internal static class FoldGlyphs
+    internal static class FoldTextures
     {
         private const int Size = FoldMetrics.ButtonSize; // 10
         private const int Length = Size - 2 * FoldTheme.InkInset;
