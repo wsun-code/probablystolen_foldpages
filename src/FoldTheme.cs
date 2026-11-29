@@ -8,19 +8,19 @@ namespace FoldPages
     /// </summary>
     internal static class FoldTheme
     {
-        internal static readonly Color Tile = MachineryStyle.Hex("262626");
-        internal static readonly Color TileHover = MachineryStyle.Hex("3a3a3a");
+        internal static readonly Color Tile = MachineryStyle.Hex("AAAAAA");
+        internal static readonly Color TileHover = MachineryStyle.Hex("AAAAAA");
 
-        internal static readonly Color Ink = MachineryStyle.VALUE_TEXT;
-        internal static readonly Color InkHover = MachineryStyle.TAB_TEXT_HOVER;
+        internal static readonly Color Ink = MachineryStyle.Hex("242424");
+        internal static readonly Color InkHover = MachineryStyle.Hex("242424");
 
         /// <summary>图案相对按钮边缘的内缩，单位像素。</summary>
-        internal const int InkInset = 1;
+        internal const int InkInset = 2;
 
         /// <summary>图案臂厚，单位像素。</summary>
         internal const int InkThickness = 2;
 
         /// <summary>面板四角整像素挖空的格数；0 为直角，像素风假圆角靠它实现。</summary>
-        internal const int FaceCornerCut = 0;
+        internal const int FaceCornerCut = 1;
     }
 }
