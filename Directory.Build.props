@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- 本机路径只放在 Local.props（不入库，模板见 Local.props.example）或 GAME_DIR 环境变量里。 -->
+  <Import Project="$(MSBuildThisFileDirectory)Local.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(GAME_DIR)</GameDir>
+  </PropertyGroup>
+
+</Project>

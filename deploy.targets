@@ -1,0 +1,107 @@
+<Project>
+
+  <!-- 部署目标：dotnet build -t:Deploy。游戏目录来自 GameDir（Local.props 或 GAME_DIR）。 -->
+
+  <PropertyGroup>
+    <ModFolderName Condition="'$(ModFolderName)' == ''">fold_pages</ModFolderName>
+    <ModFolder>$(GameDir)\Mods\$(ModFolderName)</ModFolder>
+    <GameProcessName Condition="'$(GameProcessName)' == ''">Probably Stolen</GameProcessName>
+    <AllowRunningGame Condition="'$(AllowRunningGame)' == ''">false</AllowRunningGame>
+    <ManifestPath>$(MSBuildProjectDirectory)\manifest.xml</ManifestPath>
+  </PropertyGroup>
+
+  <UsingTask TaskName="EnsureGameNotRunning" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ProcessName ParameterType="System.String" Required="true" />
+      <AllowRunning ParameterType="System.Boolean" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Diagnostics" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        if (!AllowRunning)
+        {
+            var running = Process.GetProcessesByName(ProcessName);
+            if (running.Length > 0)
+            {
+                var ids = new System.Collections.Generic.List<string>();
+                foreach (var process in running)
+                {
+                    ids.Add(process.Id.ToString());
+                }
+
+                Log.LogError("游戏正在运行（PID " + string.Join(", ", ids) + "）：DLL 被内存映射时覆盖会失败。完全退出游戏后重试，或传 -p:AllowRunningGame=true。");
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="Deploy" DependsOnTargets="Build">
+
+    <Error Condition="'$(GameDir)' == ''"
+           Text="未设置 GameDir：复制 Local.props.example 为 Local.props 并填入游戏目录，或设置环境变量 GAME_DIR。" />
+    <Error Condition="!Exists('$(GameDir)\Mods')"
+           Text="找不到模组目录：$(GameDir)\Mods。用 -p:GameDir=&lt;游戏目录&gt; 指定。" />
+    <Error Condition="!Exists('$(ManifestPath)')"
+           Text="缺少 manifest.xml：$(ManifestPath)" />
+
+    <XmlPeek XmlInputPath="$(ManifestPath)" Query="/Manifest/Assemblies/Assembly/text()">
+      <Output TaskParameter="Result" ItemName="ManifestAssemblies" />
+    </XmlPeek>
+
+    <Error Condition="'@(ManifestAssemblies)' == ''"
+           Text="manifest.xml 里没有 &lt;Assemblies&gt;&lt;Assembly&gt; 条目，加载器会拒绝整个模组。" />
+
+    <ItemGroup>
+      <MissingAssemblies Include="@(ManifestAssemblies)" Condition="!Exists('$(TargetDir)%(Identity)')" />
+    </ItemGroup>
+
+    <Error Condition="'@(MissingAssemblies)' != ''"
+           Text="构建产物缺少 manifest 声明的程序集：@(MissingAssemblies, '; ')。先运行 dotnet build。" />
+
+    <EnsureGameNotRunning ProcessName="$(GameProcessName)" AllowRunning="$(AllowRunningGame)" />
+
+    <MakeDir Directories="$(ModFolder)" />
+
+    <ItemGroup>
+      <DeployAssemblies Include="@(ManifestAssemblies->'$(TargetDir)%(Identity)')" />
+      <DeployManifestFiles Include="$(ManifestPath)" />
+      <DeployTextures Include="$(MSBuildProjectDirectory)\Textures\**\*"
+                      Condition="Exists('$(MSBuildProjectDirectory)\Textures')" />
+      <DeploySounds Include="$(MSBuildProjectDirectory)\Sounds\**\*"
+                    Condition="Exists('$(MSBuildProjectDirectory)\Sounds')" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(DeployAssemblies)" DestinationFolder="$(ModFolder)" />
+    <Copy SourceFiles="@(DeployManifestFiles)" DestinationFolder="$(ModFolder)" />
+    <Copy SourceFiles="@(DeployTextures)"
+          DestinationFiles="@(DeployTextures->'$(ModFolder)\Textures\%(RecursiveDir)%(Filename)%(Extension)')"
+          Condition="'@(DeployTextures)' != ''" />
+    <Copy SourceFiles="@(DeploySounds)"
+          DestinationFiles="@(DeploySounds->'$(ModFolder)\Sounds\%(RecursiveDir)%(Filename)%(Extension)')"
+          Condition="'@(DeploySounds)' != ''" />
+
+    <Message Importance="high" Text="已部署到：$(ModFolder)" />
+    <ItemGroup>
+      <DeployedFiles Include="$(ModFolder)\**\*" />
+    </ItemGroup>
+    <Message Importance="high" Text="  %(DeployedFiles.RecursiveDir)%(DeployedFiles.Filename)%(DeployedFiles.Extension)" />
+
+    <ItemGroup>
+      <DeployedPayload Include="@(DeployedFiles)"
+                       Exclude="$(ModFolder)\manifest.xml;@(ManifestAssemblies->'$(ModFolder)\%(Identity)')" />
+      <DeployedPayload Remove="$(ModFolder)\**\*.png;$(ModFolder)\**\*.md;$(ModFolder)\**\*.txt;$(ModFolder)\**\*.json;$(ModFolder)\**\*.csv;$(ModFolder)\**\*.wav;$(ModFolder)\**\*.ogg" />
+    </ItemGroup>
+
+    <Warning Condition="'@(DeployedPayload)' != ''"
+             Text="目标目录里有扫描器会判成 payload-file 的文件（会导致整个模组不加载）：@(DeployedPayload, '; ')" />
+
+    <Message Importance="high" Text="接下来是手动步骤（无法由构建完成）：" />
+    <Message Importance="high" Text="  1. 启动游戏 → 主菜单 Mods 列表找到 Collapsible Machine Pages → 启用并信任；" />
+    <Message Importance="high" Text="  2. 重启游戏（新模组默认禁用）；" />
+    <Message Importance="high" Text="  3. 验证：pwsh -File .\tools\check-log.ps1" />
+
+  </Target>
+
+</Project>

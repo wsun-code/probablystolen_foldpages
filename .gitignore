@@ -1,0 +1,10 @@
+# 本机绝对路径配置：由 Local.props.example 复制而来，不入库
+Local.props
+
+# 构建产物
+bin/
+obj/
+build/
+
+# 反编译快照（软链接到其它模组，不入库）
+refs/

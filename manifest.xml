@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  模组清单：ModLoader 与工坊上传器都读它；文件用 UTF-8 无 BOM 保存。
+  ID 参与信任指纹与上传器匹配，发布后不要改；改 Name/Author 会让已信任的玩家重新信任一次。
+-->
+<Manifest>
+  <ID>fold_pages</ID>
+  <Name>Collapsible Machine Pages</Name>
+  <!-- Author 暂缺，发布前补上。 -->
+  <ModVersion>0.1.0</ModVersion>
+  <Description>让单行机器窗口的每个带标签页面可以折叠成竖条：悬停标签区显示减号，折叠后内容区收起、标签旋转 90°，竖条顶部悬停显示加号。折叠状态按机器实例保存在存档中；窗口宽度随折条收缩，长标题会把折条加宽到刚好容纳标题。</Description>
+  <GameVersions>
+  </GameVersions>
+  <Prerequisites>
+  </Prerequisites>
+  <Assemblies>
+    <Assembly>fold_pages.dll</Assembly>
+  </Assemblies>
+  <Capabilities/>
+</Manifest>
