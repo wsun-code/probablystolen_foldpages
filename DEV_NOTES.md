@@ -19,9 +19,10 @@
 - **旋转标签按世界角点包围盒对齐**，不依赖 prefab pivot。
 - **折条复用页面 plate 的 `BevelFrame` 作边框**，内部内缩 1px 纯色填充，相邻折条靠边框与
   1px 分隔线区分。
-- **图案运行时栅格化**（纯白纹理 + `Image.color`）而非 TMP 字形或 SVG/PNG：前者受字重与字距
-  影响，后者需要 `files` 能力或图集条目。`assets/*.svg` 只是设计源，部署进 `Mods\` 会被目录
-  审计判成 `payload-file`。
+- **面板与图案都在运行时栅格化**（纯白纹理 + `Image.color`）而非 TMP 字形或 SVG/PNG：字重与
+  字距会毁掉 10px 图形，SVG/PNG 则需要 `files` 能力或图集条目。面板四角整像素挖空，做像素风的
+  假圆角；视觉参数集中在 `FoldTheme`。`assets/*.svg` 只是设计源，部署进 `Mods\` 会被目录审计
+  判成 `payload-file`。
 - **只支持单行窗口。** 多行时行宽是各行最大宽而非求和，标题公式不成立。
 
 ## 静态门禁
@@ -47,4 +48,4 @@ net10.0，MSBuild 不接受这个方向的项目引用；因此单独构建后�
   `Reflect.HeaderButtonsOccupied` 计入，`isHidden` 的不计。
 - Harmony 的 `PatchAll` 无法在 .NET 8 下离线验证（`BinaryFormatter` 被移除），补丁签名只能
   进游戏验证。
-- 视觉层（折条边框观感、旋转文字方向、10px 按钮上 8×2 图案的清晰度、悬停手感）无法静态验证。
+- 视觉层（折条边框观感、旋转文字方向、10px 按钮上 6×2 图案与假圆角的清晰度、悬停手感）无法静态验证。
