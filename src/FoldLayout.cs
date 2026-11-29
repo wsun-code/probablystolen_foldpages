@@ -24,28 +24,28 @@ namespace FoldPages
             {
                 TreeNodeRender handler = state.Panel.handler;
 
-                state.HoverNode = NewNode(handler, "FoldHoverArea");
+                state.HoverNode = FoldNodes.NewNode(handler, "FoldHoverArea");
                 if (state.HoverNode != null && state.HoverNode.image != null)
                 {
                     state.HoverNode.image.enabled = false;
                     state.HoverNode.image.raycastTarget = false;
                 }
 
-                state.FillNode = NewNode(handler, "FoldStripFill");
+                state.FillNode = FoldNodes.NewNode(handler, "FoldStripFill");
                 if (state.FillNode != null && state.FillNode.image != null)
                 {
                     MachineryStyle.SetFlat(state.FillNode, MachineryStyle.PANEL);
                     state.FillNode.image.raycastTarget = false;
                 }
-                HideNode(state.FillNode);
+                FoldNodes.Hide(state.FillNode);
 
-                state.StripWrap = NewNode(handler, "FoldStripLabel");
+                state.StripWrap = FoldNodes.NewNode(handler, "FoldStripLabel");
                 if (state.StripWrap != null && state.StripWrap.image != null)
                 {
                     state.StripWrap.image.enabled = false;
                     state.StripWrap.image.raycastTarget = false;
                 }
-                HideNode(state.StripWrap);
+                FoldNodes.Hide(state.StripWrap);
 
                 state.StripLabel = CreateLabelCopy(state.Panel);
                 if (state.StripLabel != null && state.StripLabel.handler != null)
@@ -55,8 +55,8 @@ namespace FoldPages
                     state.StripLabel.Validate();
                 }
 
-                state.MinusNode = CreateButton(state, FoldGlyphKind.Minus, out state.MinusGlyph);
-                state.PlusNode = CreateButton(state, FoldGlyphKind.Plus, out state.PlusGlyph);
+                state.MinusNode = FoldButton.Create(state, FoldGlyphKind.Minus, out state.MinusGlyph);
+                state.PlusNode = FoldButton.Create(state, FoldGlyphKind.Plus, out state.PlusGlyph);
             }
             catch (Exception e)
             {
@@ -99,10 +99,10 @@ namespace FoldPages
 
             SetContentVisible(panel, true);
 
-            HideNode(state.FillNode);
-            HideNode(state.StripWrap);
-            HideNode(state.PlusNode);
-            HideNode(state.MinusNode);
+            FoldNodes.Hide(state.FillNode);
+            FoldNodes.Hide(state.StripWrap);
+            FoldNodes.Hide(state.PlusNode);
+            FoldNodes.Hide(state.MinusNode);
 
             TreeNodeRender plate = Reflect.Plate(panel);
             if (plate != null && plate.image != null)
@@ -112,7 +112,7 @@ namespace FoldPages
 
             int width = Mathf.Max(1, panel.widthPixels);
             Place(state.HoverNode, 0, 0, width, FoldMetrics.LabelBandHeight);
-            ShowNode(state.HoverNode);
+            FoldNodes.Show(state.HoverNode);
 
             Place(
                 state.MinusNode,
@@ -158,14 +158,14 @@ namespace FoldPages
             if (width > 2 && drawHeight > 2)
             {
                 Place(state.FillNode, 1, 1, width - 2, drawHeight - 2);
-                ShowNode(state.FillNode);
+                FoldNodes.Show(state.FillNode);
             }
             else
             {
-                HideNode(state.FillNode);
+                FoldNodes.Hide(state.FillNode);
             }
 
-            ShowNode(state.StripWrap);
+            FoldNodes.Show(state.StripWrap);
             if (state.StripWrap != null && state.StripLabel != null && state.StripLabel.handler != null)
             {
                 state.StripLabel.Validate();
@@ -180,10 +180,10 @@ namespace FoldPages
                 FoldMetrics.ButtonMargin,
                 FoldMetrics.ButtonSize,
                 FoldMetrics.ButtonSize);
-            HideNode(state.MinusNode);
+            FoldNodes.Hide(state.MinusNode);
 
             Place(state.HoverNode, 0, 0, width, drawHeight);
-            ShowNode(state.HoverNode);
+            FoldNodes.Show(state.HoverNode);
 
 
 
@@ -248,89 +248,6 @@ namespace FoldPages
                 Log.Error("create label copy", e);
                 return new MachineryLabel(string.Empty);
             }
-        }
-
-        private static TreeNodeRender CreateButton(
-            PanelState state,
-            FoldGlyphKind kind,
-            out TreeNodeRender glyphNode)
-        {
-            glyphNode = null;
-            try
-            {
-                bool minus = kind == FoldGlyphKind.Minus;
-                TreeNodeRender block = NewNode(state.Panel.handler, minus ? "FoldMinus" : "FoldPlus");
-                if (block == null)
-                {
-                    return null;
-                }
-
-                MachineryStyle.SetSimple(block, FoldGlyphs.Face(), FoldTheme.Tile);
-                block.InitEventHandler();
-                block.eventHandler.mouseClickFunc.Add(_ =>
-                {
-                    try
-                    {
-                        FoldRegistry.Toggle(state);
-                    }
-                    catch (Exception e)
-                    {
-                        Log.Error("toggle fold", e);
-                    }
-
-                    return true;
-                });
-
-                glyphNode = CreateGlyph(block, kind);
-
-                MachineryStyle.Place(
-                    block,
-                    FoldMetrics.ButtonMargin,
-                    FoldMetrics.ButtonMargin,
-                    FoldMetrics.ButtonSize,
-                    FoldMetrics.ButtonSize);
-                HideNode(block);
-                block.rectTransform.SetAsLastSibling();
-                return block;
-            }
-            catch (Exception e)
-            {
-                Log.Error("create toggle button", e);
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// 图案是按钮块的子节点：纯白纹理 + 独立 tint，因此 hover 只改图案颜色，不动按钮底色。
-        /// 纹理尺寸与按钮一致，不参与原版布局。
-        /// </summary>
-        private static TreeNodeRender CreateGlyph(TreeNodeRender block, FoldGlyphKind kind)
-        {
-            if (block == null)
-            {
-                return null;
-            }
-
-            Sprite sprite = FoldGlyphs.Get(kind);
-            if (sprite == null)
-            {
-                Log.WarnOnce("fold-glyph-missing", "fold glyph sprite unavailable; button has no icon");
-                return null;
-            }
-
-            TreeNodeRender glyph = NewNode(
-                block,
-                kind == FoldGlyphKind.Minus ? "FoldMinusGlyph" : "FoldPlusGlyph");
-            if (glyph == null || glyph.image == null)
-            {
-                return null;
-            }
-
-            MachineryStyle.SetSimple(glyph, sprite, FoldTheme.Ink);
-            glyph.image.raycastTarget = false;
-            MachineryStyle.Place(glyph, 0, 0, FoldMetrics.ButtonSize, FoldMetrics.ButtonSize);
-            glyph.rectTransform.SetAsLastSibling();
-            return glyph;
         }
 
         /// <summary>
@@ -403,55 +320,21 @@ namespace FoldPages
 
             if (state.Collapsed)
             {
-                SetButtonVisible(state.MinusNode, false);
-                SetButtonVisible(state.PlusNode, inside);
+                FoldButton.SetVisible(state.MinusNode, false);
+                FoldButton.SetVisible(state.PlusNode, inside);
                 if (inside)
                 {
-                    ApplyButtonColors(state.PlusNode, state.PlusGlyph, true);
+                    FoldButton.ApplyColors(state.PlusNode, state.PlusGlyph, true);
                 }
             }
             else
             {
-                SetButtonVisible(state.PlusNode, false);
-                SetButtonVisible(state.MinusNode, inside);
+                FoldButton.SetVisible(state.PlusNode, false);
+                FoldButton.SetVisible(state.MinusNode, inside);
                 if (inside)
                 {
-                    ApplyButtonColors(state.MinusNode, state.MinusGlyph, true);
+                    FoldButton.ApplyColors(state.MinusNode, state.MinusGlyph, true);
                 }
-            }
-        }
-
-        private static void SetButtonVisible(TreeNodeRender node, bool visible)
-        {
-            if (node == null || node.rectTransform == null || node.gameObject == null)
-            {
-                return;
-            }
-
-            if (visible)
-            {
-                if (!node.gameObject.activeSelf)
-                {
-                    node.gameObject.SetActive(true);
-                    node.rectTransform.SetAsLastSibling();
-                }
-            }
-            else if (node.gameObject.activeSelf)
-            {
-                node.gameObject.SetActive(false);
-            }
-        }
-
-        private static void ApplyButtonColors(TreeNodeRender node, TreeNodeRender glyph, bool hovered)
-        {
-            if (node != null && node.image != null)
-            {
-                node.image.color = hovered ? FoldTheme.TileHover : FoldTheme.Tile;
-            }
-
-            if (glyph != null && glyph.image != null)
-            {
-                glyph.image.color = hovered ? FoldTheme.InkHover : FoldTheme.Ink;
             }
         }
 
@@ -572,23 +455,6 @@ namespace FoldPages
             return width;
         }
 
-        private static TreeNodeRender NewNode(TreeNodeRender parent, string name)
-        {
-            TreeNodeRender node = TreeNodeRender.Instantiate();
-            if (node == null)
-            {
-                return null;
-            }
-
-            if (parent != null)
-            {
-                node.SetParent(parent);
-            }
-
-            node.gameObject.name = name;
-            return node;
-        }
-
         private static void Place(TreeNodeRender node, int x, int y, int width, int height)
         {
             if (node == null)
@@ -597,22 +463,6 @@ namespace FoldPages
             }
 
             MachineryStyle.Place(node, x, y, Mathf.Max(0, width), Mathf.Max(0, height));
-        }
-
-        private static void ShowNode(TreeNodeRender node)
-        {
-            if (node != null && node.gameObject != null && !node.gameObject.activeSelf)
-            {
-                node.gameObject.SetActive(true);
-            }
-        }
-
-        private static void HideNode(TreeNodeRender node)
-        {
-            if (node != null && node.gameObject != null && node.gameObject.activeSelf)
-            {
-                node.gameObject.SetActive(false);
-            }
         }
     }
 }
