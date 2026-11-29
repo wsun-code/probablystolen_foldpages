@@ -10,20 +10,31 @@ namespace FoldPages
     }
 
     /// <summary>
-    /// 运行时生成加/减图案。设计源是 assets/minus.svg 与 assets/plus.svg（viewBox 10×10，
-    /// 1 单位 = 1 个 UI 像素），几何参数见下方常量。纹理画纯白、透明底，由 Image.color
-    /// 着色，因此底色与图案可独立切换 hover；不读文件，也就不需要 files 能力或图集条目。
+    /// 运行时生成按钮的面板与加/减图案纹理。几何与配色由 FoldTheme 决定；纹理一律纯白、
+    /// 透明底，由 Image.color 着色，因此不读文件、不需要 files 能力或图集条目。
     /// </summary>
     internal static class FoldGlyphs
     {
         private const int Size = FoldMetrics.ButtonSize; // 10
-        private const int Inset = 1;
-        private const int Thickness = 2;
-        private const int Length = Size - 2 * Inset; // 8
-        private const int Center = (Size - Thickness) / 2; // 4
+        private const int Length = Size - 2 * FoldTheme.InkInset;
+        private const int Center = (Size - FoldTheme.InkThickness) / 2;
 
+        private static Sprite face;
         private static Sprite minus;
         private static Sprite plus;
+
+        internal static Sprite Face()
+        {
+            try
+            {
+                return face ?? (face = CreateFace());
+            }
+            catch (Exception e)
+            {
+                Log.Error("create fold face", e);
+                return null;
+            }
+        }
 
         internal static Sprite Get(FoldGlyphKind kind)
         {
@@ -46,27 +57,70 @@ namespace FoldPages
             }
         }
 
+        /// <summary>面板：四角按 FoldTheme.FaceCornerCut 整像素挖空，做像素风的假圆角。</summary>
+        private static Sprite CreateFace()
+        {
+            Texture2D texture = NewTexture("FoldFace");
+
+            Color32[] pixels = new Color32[Size * Size];
+            Color32 fill = new Color32(255, 255, 255, 255);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = fill;
+            }
+
+            int cut = Mathf.Clamp(FoldTheme.FaceCornerCut, 0, Size / 2);
+            if (cut > 0)
+            {
+                Color32 empty = new Color32(255, 255, 255, 0);
+                for (int row = 0; row < cut; row++)
+                {
+                    for (int column = 0; column < cut; column++)
+                    {
+                        pixels[row * Size + column] = empty;
+                        pixels[row * Size + (Size - 1 - column)] = empty;
+                        pixels[(Size - 1 - row) * Size + column] = empty;
+                        pixels[(Size - 1 - row) * Size + (Size - 1 - column)] = empty;
+                    }
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return NewSprite(texture, "FoldFace");
+        }
+
         private static Sprite Create(FoldGlyphKind kind)
         {
-            Texture2D texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
-            texture.name = "FoldGlyph" + kind;
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            texture.hideFlags = HideFlags.HideAndDontSave;
+            Texture2D texture = NewTexture("FoldGlyph" + kind);
 
             Color32[] pixels = new Color32[Size * Size];
             Color32 ink = new Color32(255, 255, 255, 255);
 
             // SVG 的 y 轴朝下；纹理第 0 行在底部，FillRect 内部翻转。
-            FillRect(pixels, Inset, Center, Length, Thickness, ink);
+            FillRect(pixels, FoldTheme.InkInset, Center, Length, FoldTheme.InkThickness, ink);
             if (kind == FoldGlyphKind.Plus)
             {
-                FillRect(pixels, Center, Inset, Thickness, Length, ink);
+                FillRect(pixels, Center, FoldTheme.InkInset, FoldTheme.InkThickness, Length, ink);
             }
 
             texture.SetPixels32(pixels);
             texture.Apply(false, false);
+            return NewSprite(texture, "FoldGlyph" + kind);
+        }
 
+        private static Texture2D NewTexture(string name)
+        {
+            Texture2D texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
+            texture.name = name;
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.hideFlags = HideFlags.HideAndDontSave;
+            return texture;
+        }
+
+        private static Sprite NewSprite(Texture2D texture, string name)
+        {
             Sprite sprite = Sprite.Create(
                 texture,
                 new Rect(0f, 0f, Size, Size),
@@ -74,7 +128,7 @@ namespace FoldPages
                 1f,
                 0u,
                 SpriteMeshType.FullRect);
-            sprite.name = "FoldGlyph" + kind;
+            sprite.name = name;
             sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
         }

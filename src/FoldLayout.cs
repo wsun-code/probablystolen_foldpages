@@ -9,12 +9,6 @@ namespace FoldPages
     /// </summary>
     internal static class FoldLayout
     {
-        // 配色取自 assets/*.svg：底色 #262626，图案 #D9D9D9；hover 用原版标签的黄色强调。
-        private static readonly Color BlockNormal = MachineryStyle.Hex("262626");
-        private static readonly Color BlockHover = MachineryStyle.Hex("3a3a3a");
-        private static readonly Color GlyphNormal = MachineryStyle.VALUE_TEXT;
-        private static readonly Color GlyphHover = MachineryStyle.TAB_TEXT_HOVER;
-
         /// <summary>
         /// 自建节点一次创建，之后只切 active 不销毁重建；创建顺序即渲染顺序，
         /// 后来者压在原版 plate 之上。
@@ -271,7 +265,7 @@ namespace FoldPages
                     return null;
                 }
 
-                MachineryStyle.SetFlat(block, BlockNormal);
+                MachineryStyle.SetSimple(block, FoldGlyphs.Face(), FoldTheme.Tile);
                 block.InitEventHandler();
                 block.eventHandler.mouseClickFunc.Add(_ =>
                 {
@@ -332,7 +326,7 @@ namespace FoldPages
                 return null;
             }
 
-            MachineryStyle.SetSimple(glyph, sprite, GlyphNormal);
+            MachineryStyle.SetSimple(glyph, sprite, FoldTheme.Ink);
             glyph.image.raycastTarget = false;
             MachineryStyle.Place(glyph, 0, 0, FoldMetrics.ButtonSize, FoldMetrics.ButtonSize);
             glyph.rectTransform.SetAsLastSibling();
@@ -452,12 +446,12 @@ namespace FoldPages
         {
             if (node != null && node.image != null)
             {
-                node.image.color = hovered ? BlockHover : BlockNormal;
+                node.image.color = hovered ? FoldTheme.TileHover : FoldTheme.Tile;
             }
 
             if (glyph != null && glyph.image != null)
             {
-                glyph.image.color = hovered ? GlyphHover : GlyphNormal;
+                glyph.image.color = hovered ? FoldTheme.InkHover : FoldTheme.Ink;
             }
         }
 
