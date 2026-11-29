@@ -55,8 +55,8 @@ namespace FoldPages
                     state.StripLabel.Validate();
                 }
 
-                state.MinusNode = FoldButton.Create(state, FoldGlyphKind.Minus, out state.MinusGlyph);
-                state.PlusNode = FoldButton.Create(state, FoldGlyphKind.Plus, out state.PlusGlyph);
+                state.MinusNode = FoldButton.Create(state, FoldGlyphKind.Minus);
+                state.PlusNode = FoldButton.Create(state, FoldGlyphKind.Plus);
             }
             catch (Exception e)
             {
@@ -322,19 +322,11 @@ namespace FoldPages
             {
                 FoldButton.SetVisible(state.MinusNode, false);
                 FoldButton.SetVisible(state.PlusNode, inside);
-                if (inside)
-                {
-                    FoldButton.ApplyColors(state.PlusNode, state.PlusGlyph, true);
-                }
             }
             else
             {
                 FoldButton.SetVisible(state.PlusNode, false);
                 FoldButton.SetVisible(state.MinusNode, inside);
-                if (inside)
-                {
-                    FoldButton.ApplyColors(state.MinusNode, state.MinusGlyph, true);
-                }
             }
         }
 

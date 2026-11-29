@@ -11,10 +11,8 @@ namespace FoldPages
     {
         internal static TreeNodeRender Create(
             PanelState state,
-            FoldGlyphKind kind,
-            out TreeNodeRender glyphNode)
+            FoldGlyphKind kind)
         {
-            glyphNode = null;
             try
             {
                 bool minus = kind == FoldGlyphKind.Minus;
@@ -42,7 +40,7 @@ namespace FoldPages
                     return true;
                 });
 
-                glyphNode = CreateGlyph(block, kind);
+                CreateGlyph(block, kind);
 
                 MachineryStyle.Place(
                     block,
@@ -82,22 +80,8 @@ namespace FoldPages
             }
         }
 
-        internal static void ApplyColors(TreeNodeRender node, TreeNodeRender glyph, bool hovered)
-        {
-            if (node != null && node.image != null)
-            {
-                node.image.color = hovered ? FoldTheme.TileHover : FoldTheme.Tile;
-            }
-
-            if (glyph != null && glyph.image != null)
-            {
-                glyph.image.color = hovered ? FoldTheme.InkHover : FoldTheme.Ink;
-            }
-        }
-
         /// <summary>
-        /// 图案是按钮块的子节点：纯白纹理 + 独立 tint，因此 hover 只改图案颜色，不动按钮底色。
-        /// 纹理尺寸与按钮一致，不参与原版布局。
+        /// 图案是按钮块的子节点：纯白纹理 + 独立 tint，纹理尺寸与按钮一致，不参与原版布局。
         /// </summary>
         private static TreeNodeRender CreateGlyph(TreeNodeRender block, FoldGlyphKind kind)
         {

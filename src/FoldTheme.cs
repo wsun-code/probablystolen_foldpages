@@ -9,10 +9,7 @@ namespace FoldPages
     internal static class FoldTheme
     {
         internal static readonly Color Tile = MachineryStyle.Hex("AAAAAA");
-        internal static readonly Color TileHover = MachineryStyle.Hex("AAAAAA");
-
         internal static readonly Color Ink = MachineryStyle.Hex("242424");
-        internal static readonly Color InkHover = MachineryStyle.Hex("242424");
 
         /// <summary>图案相对按钮边缘的内缩，单位像素。</summary>
         internal const int InkInset = 2;

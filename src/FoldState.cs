@@ -56,8 +56,6 @@ namespace FoldPages
         internal MachineryLabel StripLabel;
 
         internal TreeNodeRender MinusNode;
-        internal TreeNodeRender MinusGlyph;
         internal TreeNodeRender PlusNode;
-        internal TreeNodeRender PlusGlyph;
     }
 }
